@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#080c12" />
+  <title>QUARTZ LAB — Advanced Virtual Engineering Laboratory</title>
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- TOP TOOLBAR -->
+    <header class="topbar">
+      <div class="brand-area">
+        <button id="btn-toggle-left" class="icon-btn mobile-only" title="Component Library">☰</button>
+        <div class="quartz-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24">
+            <polygon points="16,2 28,11 24,28 8,28 4,11" fill="url(#qg)" stroke="#5eead4" stroke-width="1.5"/>
+            <polygon points="16,2 28,11 16,15 4,11" fill="rgba(255,255,255,0.22)"/>
+            <line x1="16" y1="15" x2="16" y2="28" stroke="#5eead4" stroke-width="1"/>
+            <defs>
+              <linearGradient id="qg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2dd4bf"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">QUARTZ LAB</span>
+          <span class="brand-sub">Explore. Engineer. Experiment.</span>
+        </div>
+      </div>
+
+      <div class="project-bar">
+        <input id="project-name-input" type="text" class="project-name-input" title="Project name" />
+        <button id="btn-projects" class="btn-ghost" title="Manage local projects">Projects</button>
+        <button id="btn-new" class="btn-ghost" title="New blank project">+ New</button>
+        <button id="btn-save" class="btn-ghost" title="Save locally (Ctrl+S)">Save</button>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btn-undo" class="icon-btn" title="Undo (Ctrl+Z)">↶</button>
+        <button id="btn-redo" class="icon-btn" title="Redo (Ctrl+Y)">↷</button>
+
+        <div class="mode-switch" role="tablist">
+          <button id="mode-bench" class="mode-tab active">3D Bench</button>
+          <button id="mode-pcb" class="mode-tab">PCB Designer</button>
+        </div>
+
+        <button id="btn-run" class="btn-run" title="Run Simulation">▶ Run</button>
+        <button id="btn-stop" class="btn-stop" title="Stop Simulation" disabled>■ Stop</button>
+        <button id="btn-vr" class="btn-vr" title="Enter VR / Mobile VR Box Mode">VR Mode</button>
+        <button id="btn-toggle-right" class="icon-btn mobile-only" title="Inspector">⚙</button>
+      </div>
+    </header>
+
+    <!-- MAIN BODY -->
+    <div class="workspace-grid">
+      <!-- LEFT SIDEBAR: Component Library / PCB Tools -->
+      <aside id="left-sidebar" class="sidebar left-sidebar">
+        <div class="sidebar-tabs">
+          <button class="stab active" data-ltab="library">Library</button>
+          <button class="stab" data-ltab="pcb">PCB Tools</button>
+          <button class="stab" data-ltab="settings">Quality</button>
+        </div>
+
+        <div id="ltab-library" class="sidebar-content">
+          <input id="comp-search" type="search" class="search-input" placeholder="Search 35+ components..." />
+          <div id="category-pills" class="category-pills"></div>
+          <div id="wire-color-bar" class="wire-color-bar">
+            <span class="mini-label">Wire:</span>
+            <div id="wire-swatches" class="wire-swatches"></div>
+          </div>
+          <div id="component-list" class="component-list"></div>
+        </div>
+
+        <div id="ltab-pcb" class="sidebar-content hidden">
+          <div class="panel-section">
+            <div class="section-title">PCB Workspace</div>
+            <div class="btn-row">
+              <button id="pcb-view-top" class="btn-sm active">Top View</button>
+              <button id="pcb-view-bottom" class="btn-sm">Bottom View</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button id="pcb-tool-select" class="btn-sm active">Select/Move</button>
+              <button id="pcb-tool-trace" class="btn-sm">Trace</button>
+              <button id="pcb-tool-via" class="btn-sm">Via</button>
+              <button id="pcb-tool-delete" class="btn-sm">Erase</button>
+            </div>
+            <div class="btn-row" style="margin-top:6px;">
+              <button id="pcb-finish-trace" class="btn-sm">Finish Trace</button>
+              <button id="pcb-rotate-fp" class="btn-sm">Rotate 90°</button>
+              <button id="pcb-clear-traces" class="btn-sm danger">Clear Traces</button>
+            </div>
+          </div>
+          <div class="panel-section">
+            <div class="section-title">Board Dimensions & Mask</div>
+            <label class="field-row"><span>Width (mm)</span><input id="pcb-width" type="number" min="30" max="200" value="80" /></label>
+            <label class="field-row"><span>Height (mm)</span><input id="pcb-height" type="number" min="30" max="180" value="60" /></label>
+            <label class="field-row"><span>Solder Mask</span>
+              <select id="pcb-mask">
+                <option value="#0b4f4a">Quartz Teal</option>
+                <option value="#14532d">Classic Green</option>
+                <option value="#111827">Matte Black</option>
+                <option value="#1e3a8a">Deep Blue</option>
+                <option value="#4c1d95">Royal Purple</option>
+              </select>
+            </label>
+            <label class="field-row"><span>Active Layer</span>
+              <select id="pcb-layer">
+                <option value="F.Cu">F.Cu (Top Copper)</option>
+                <option value="B.Cu">B.Cu (Bottom Copper)</option>
+              </select>
+            </label>
+            <button id="pcb-preview-3d" class="btn-primary full" style="margin-top:8px;">Toggle 3D PCB Preview on Bench</button>
+          </div>
+        </div>
+
+        <div id="ltab-settings" class="sidebar-content hidden">
+          <div class="panel-section">
+            <div class="section-title">Graphics & Mobile Performance</div>
+            <label class="field-row"><span>Quality Preset</span>
+              <select id="set-quality">
+                <option value="auto">Auto (Balanced)</option>
+                <option value="high">High (Soft Shadows)</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low (Mobile Battery)</option>
+              </select>
+            </label>
+            <label class="field-row"><span>Snap to Grid</span><input id="set-snap" type="checkbox" checked /></label>
+            <label class="field-row"><span>Mute Buzzers</span><input id="set-mute" type="checkbox" /></label>
+            <label class="field-row"><span>Virtual Joysticks</span><input id="set-joysticks" type="checkbox" /></label>
+            <label class="field-row"><span>Virtual Hands</span><input id="set-hands" type="checkbox" /></label>
+          </div>
+          <div class="panel-section">
+            <div class="section-title">Data Backup (Single-User Private)</div>
+            <div class="btn-row">
+              <button id="btn-export-json" class="btn-sm">Export JSON</button>
+              <button id="btn-import-json" class="btn-sm">Import JSON</button>
+            </div>
+            <input id="import-file-input" type="file" accept=".json" hidden />
+            <p class="hint-text">All projects stay 100% private in your browser's local storage. No cloud, no account, no sign-up.</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER VIEWPORT -->
+      <main class="center-stage">
+        <div id="viewport-3d" class="viewport-3d">
+          <!-- Three.js Canvas mounts here -->
+          <div id="viewport-hud" class="viewport-hud">
+            <span id="hud-tool-badge" class="hud-pill">Tool: Select</span>
+            <span id="hud-sim-badge" class="hud-pill">Sim: Stopped</span>
+            <span id="hud-hint" class="hud-hint">Drag parts · Click pin → pin to wire · Scroll to zoom · Right-drag to orbit</span>
+          </div>
+
+          <div class="viewport-quickbar">
+            <button id="tool-select" class="qbtn active" title="Select / Move (V)">Select</button>
+            <button id="tool-wire" class="qbtn" title="Connect Wire (W)">Wire</button>
+            <button id="tool-rotate" class="qbtn" title="Rotate Selected 90° (R)">Rotate</button>
+            <button id="tool-delete" class="qbtn danger" title="Delete Selected (Del)">Delete</button>
+            <button id="tool-reset-cam" class="qbtn" title="Reset Camera View">Reset View</button>
+          </div>
+
+          <!-- Stereoscopic VR Box Divider & Vignette -->
+          <div id="vr-overlay" class="vr-overlay hidden">
+            <div class="vr-divider"></div>
+            <div class="vr-vignette-left"></div>
+            <div class="vr-vignette-right"></div>
+            <button id="btn-exit-vr" class="vr-exit-btn">Exit VR</button>
+            <button id="btn-vr-settings-open" class="vr-gear-btn">VR Settings</button>
+          </div>
+
+          <!-- Mobile / VR Virtual Joysticks & Action Bar -->
+          <div id="mobile-controls" class="mobile-controls hidden">
+            <div id="joy-left" class="joystick-pad left"><div class="joystick-knob"></div><span>MOVE</span></div>
+            <div class="vr-action-strip">
+              <button data-vrbtn="select">Select</button>
+              <button data-vrbtn="grab">Grab</button>
+              <button data-vrbtn="release">Release</button>
+              <button data-vrbtn="rotate">Rotate</button>
+              <button data-vrbtn="wire">Wire</button>
+              <button data-vrbtn="delete">Delete</button>
+              <button data-vrbtn="back">Back</button>
+              <button data-vrbtn="reset">Reset</button>
+            </div>
+            <div id="joy-right" class="joystick-pad right"><div class="joystick-knob"></div><span>LOOK</span></div>
+          </div>
+
+          <div id="toast-bar" class="toast-bar"></div>
+        </div>
+
+        <!-- Dedicated PCB 2D Canvas View -->
+        <div id="viewport-pcb" class="viewport-pcb hidden">
+          <canvas id="pcb-canvas"></canvas>
+          <div class="pcb-hint">Click to select/drag footprints · Trace tool: click points, double-click or "Finish Trace" to route · Scroll to zoom</div>
+        </div>
+      </main>
+
+      <!-- RIGHT SIDEBAR: Inspector -->
+      <aside id="right-sidebar" class="sidebar right-sidebar">
+        <div class="sidebar-header">Inspector</div>
+        <div id="inspector-body" class="sidebar-content">
+          <div class="empty-state">
+            <p>Select any component or wire on the workbench to inspect its properties, live electrical values, and pin connections.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM PANEL: Code / Serial / Console / Errors -->
+    <section id="bottom-panel" class="bottom-panel">
+      <div class="bottom-tabs">
+        <button class="btab active" data-btab="code">Code Editor (Arduino C/C++)</button>
+        <button class="btab" data-btab="serial">Serial Monitor</button>
+        <button class="btab" data-btab="console">Simulation Console</button>
+        <button class="btab" data-btab="errors">Errors <span id="error-badge" class="badge hidden">0</span></button>
+        <div class="bottom-spacer"></div>
+        <button id="btn-validate" class="btn-xs">Check Code</button>
+        <button id="btn-clear-logs" class="btn-xs">Clear</button>
+        <button id="btn-toggle-bottom" class="btn-xs" title="Collapse/Expand Panel">▾</button>
+      </div>
+      <div class="bottom-body">
+        <div id="btab-code" class="btab-pane active">
+          <div id="code-editor-host" class="code-editor-host"></div>
+        </div>
+        <div id="btab-serial" class="btab-pane">
+          <pre id="serial-output" class="log-output"></pre>
+          <div class="serial-send-row">
+            <input id="serial-input" type="text" placeholder="Send text to Serial..." />
+            <button id="btn-serial-send" class="btn-sm">Send</button>
+          </div>
+        </div>
+        <div id="btab-console" class="btab-pane">
+          <pre id="console-output" class="log-output"></pre>
+        </div>
+        <div id="btab-errors" class="btab-pane">
+          <pre id="error-output" class="log-output error-text"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- PROJECTS MODAL -->
+  <div id="projects-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Local Private Projects</h3>
+        <button id="close-projects-modal" class="icon-btn">✕</button>
+      </div>
+      <div id="projects-list" class="projects-list"></div>
+      <div class="modal-foot">
+        <button id="modal-new-blank" class="btn-primary">+ Blank Project</button>
+        <button id="modal-restore-starters" class="btn-ghost">Reset Starters</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VR MODE & SETTINGS MODAL -->
+  <div id="vr-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>VR & Mobile VR Box Settings</h3>
+        <button id="close-vr-modal" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="vr-compat-status" class="compat-box">Checking WebXR & orientation sensor support...</p>
+        <div class="btn-row" style="margin:10px 0;">
+          <button id="btn-launch-webxr" class="btn-primary">Enter WebXR Headset</button>
+          <button id="btn-launch-stereo" class="btn-vr">Mobile VR Box Split-Screen</button>
+        </div>
+        <label class="field-row"><span>IPD (meters)</span><input id="vr-ipd" type="range" min="0.045" max="0.085" step="0.002" value="0.064" /></label>
+        <label class="field-row"><span>Lens Separation</span><input id="vr-sep" type="range" min="-0.8" max="0.8" step="0.05" value="0" /></label>
+        <label class="field-row"><span>Field of View (°)</span><input id="vr-fov" type="range" min="60" max="105" step="1" value="78" /></label>
+        <label class="field-row"><span>Head Tracking (Gyro)</span><input id="vr-headtrack" type="checkbox" checked /></label>
+        <label class="field-row"><span>Lens Vignette Overlay</span><input id="vr-vignette" type="checkbox" checked /></label>
+        <p class="hint-text">Tip: Basic smartphone VR Boxes provide head rotation via phone sensors, not real hand tracking. Use the on-screen joysticks and VR action buttons to control the virtual hands inside the 3D lab.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
